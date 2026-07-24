@@ -4,6 +4,8 @@ namespace VnusWilliams\CashierKPay;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
+use VnusWilliams\CashierKPay\Enums\PaymentMode;
 use VnusWilliams\CashierKPay\Models\Plan;
 use VnusWilliams\CashierKPay\Models\Subscription;
 use VnusWilliams\CashierKPay\Models\SubscriptionUsage;
@@ -25,35 +27,55 @@ final class CashierKPayManager
     ) {}
 
     /**
-     * Subscribe a subscriber to a plan.
+     * Subscribe a subscriber to a plan by initiating a payment.
+     *
+     * @return RedirectResponse|array
      */
     public function subscribeTo(
         Model $subscriber,
         Plan|string $plan,
-        ?CarbonInterface $expiration = null,
-        bool $immediately = false,
         ?float $price = null,
         ?string $phoneNumber = null,
         ?string $provider = null,
-    ): Subscription {
+        ?PaymentMode $mode = null,
+    ): RedirectResponse|array {
         return $this->subscriptionService->subscribeTo(
-            $subscriber, $plan, $expiration, $immediately, $price, $phoneNumber, $provider,
+            $subscriber, $plan, $price, $phoneNumber, $provider, $mode,
         );
     }
 
     /**
-     * Switch the subscriber to a new plan.
+     * Subscribe via USSD mode explicitly.
+     *
+     * @return array
+     */
+    public function subscribeViaUssd(
+        Model $subscriber,
+        Plan|string $plan,
+        string $phoneNumber,
+        string $provider,
+        ?float $price = null,
+    ): array {
+        return $this->subscriptionService->subscribeViaUssd(
+            $subscriber, $plan, $phoneNumber, $provider, $price,
+        );
+    }
+
+    /**
+     * Switch the subscriber to a new plan by initiating a payment.
+     *
+     * @return RedirectResponse|array
      */
     public function switchTo(
         Model $subscriber,
         Plan|string $plan,
-        bool $immediately = false,
         ?float $price = null,
         ?string $phoneNumber = null,
         ?string $provider = null,
-    ): Subscription {
+        ?PaymentMode $mode = null,
+    ): RedirectResponse|array {
         return $this->subscriptionService->switchTo(
-            $subscriber, $plan, $immediately, $price, $phoneNumber, $provider,
+            $subscriber, $plan, $price, $phoneNumber, $provider, $mode,
         );
     }
 
@@ -151,19 +173,6 @@ final class CashierKPayManager
     public function usedCharges(Model $subscriber, string $slug): int
     {
         return $this->featureService->usedCharges($subscriber, $slug);
-    }
-
-    /**
-     * Initialize a payment for a subscription.
-     */
-    public function initPayment(
-        Subscription $subscription,
-        float $amount,
-        ?string $phoneNumber = null,
-        ?string $provider = null,
-        ?\VnusWilliams\CashierKPay\Enums\PaymentMode $mode = null,
-    ): array {
-        return $this->paymentService->initPayment($subscription, $amount, $phoneNumber, $provider, $mode);
     }
 
     /**

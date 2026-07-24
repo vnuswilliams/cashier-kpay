@@ -4,6 +4,8 @@ namespace VnusWilliams\CashierKPay\Traits;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Http\RedirectResponse;
+use VnusWilliams\CashierKPay\Enums\PaymentMode;
 use VnusWilliams\CashierKPay\Facades\CashierKPay as CashierKPayFacade;
 use VnusWilliams\CashierKPay\Models\Plan;
 use VnusWilliams\CashierKPay\Models\Subscription;
@@ -16,8 +18,9 @@ use VnusWilliams\CashierKPay\Models\SubscriptionUsage;
  * subscription and payment management via KPay.
  *
  * @method Subscription subscription()
- * @method Subscription subscribeTo(Plan|string $plan, ?CarbonInterface $expiration = null, bool $immediately = false, ?float $price = null, ?string $phoneNumber = null, ?string $provider = null)
- * @method Subscription switchTo(Plan|string $plan, bool $immediately = false, ?float $price = null, ?string $phoneNumber = null, ?string $provider = null)
+ * @method RedirectResponse|array subscribeTo(Plan|string $plan, ?float $price = null, ?string $phoneNumber = null, ?string $provider = null, ?PaymentMode $mode = null)
+ * @method array subscribeViaUssd(Plan|string $plan, string $phoneNumber, string $provider, ?float $price = null)
+ * @method RedirectResponse|array switchTo(Plan|string $plan, ?float $price = null, ?string $phoneNumber = null, ?string $provider = null, ?PaymentMode $mode = null)
  * @method Subscription renewSubscription()
  * @method Subscription cancelSubscription()
  * @method Subscription suppressSubscription()
@@ -45,44 +48,66 @@ trait kpayBillable
     }
 
     /**
-     * Subscribe to a plan.
+     * Subscribe to a plan by initiating a payment.
+     *
+     * @return RedirectResponse|array
      */
     public function subscribeTo(
         Plan|string $plan,
-        ?CarbonInterface $expiration = null,
-        bool $immediately = false,
         ?float $price = null,
         ?string $phoneNumber = null,
         ?string $provider = null,
-    ): Subscription {
+        ?PaymentMode $mode = null,
+    ): RedirectResponse|array {
         return CashierKPayFacade::subscribeTo(
             $this,
             $plan,
-            $expiration,
-            $immediately,
             $price,
             $phoneNumber,
             $provider,
+            $mode,
         );
     }
 
     /**
-     * Switch to a different plan.
+     * Subscribe via USSD mode explicitly.
+     *
+     * @return array
+     */
+    public function subscribeViaUssd(
+        Plan|string $plan,
+        string $phoneNumber,
+        string $provider,
+        ?float $price = null,
+    ): array {
+        return CashierKPayFacade::subscribeViaUssd(
+            $this,
+            $plan,
+            $phoneNumber,
+            $provider,
+            $price,
+        );
+    }
+
+    /**
+     * Switch to a different plan by initiating a payment.
+     *
+     * @return RedirectResponse|array
      */
     public function switchTo(
         Plan|string $plan,
-        bool $immediately = false,
         ?float $price = null,
         ?string $phoneNumber = null,
         ?string $provider = null,
-    ): Subscription {
+        ?PaymentMode $mode = null,
+    ): RedirectResponse|array {
         return CashierKPayFacade::switchTo(
             $this,
             $plan,
-            $immediately,
             $price,
             $phoneNumber,
             $provider,
+            $mode,
         );
     }
 
