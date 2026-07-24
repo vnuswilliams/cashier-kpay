@@ -1,0 +1,9 @@
+.env
+.env.backup
+.env.production
+/vendor/
+node_modules/
+composer.lock
+.phpunit.result.cache
+.phpstan.cache
+/.phpunit.cache/

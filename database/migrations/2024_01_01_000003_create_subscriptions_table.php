@@ -12,11 +12,7 @@ return new class extends Migration
             $table->id();
 
             $table->string('subscriber_type');
-            match (config('cashier-kpay.subscriber_key_type', 'id')) {
-                'uuid' => $table->uuid('subscriber_id'),
-                'ulid' => $table->ulid('subscriber_id'),
-                default => $table->unsignedBigInteger('subscriber_id'),
-            };
+            $table->string('subscriber_id');
 
             $table->foreignId('plan_id')->constrained(config('cashier-kpay.tables.plans', 'plans'))->restrictOnDelete();
             $table->decimal('price', config('cashier-kpay.price.precision', 12), config('cashier-kpay.price.scale', 2))->default(0);
